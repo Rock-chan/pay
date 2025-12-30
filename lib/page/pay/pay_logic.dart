@@ -28,9 +28,8 @@ class PayLogic extends GetxController {
   Future<void> getOrderDetail() async {
     final uri = Uri.base;
     final upiEncoded = uri.queryParameters['upi'];
+    final type = uri.queryParameters['type'];
     String upi = Uri.decodeComponent(upiEncoded ?? '');
-
-    print(upi);
 
     if (upi.contains(r'\u0026')) {
       upi = upi.replaceAll(r'\u0026', '&');
@@ -45,17 +44,16 @@ class PayLogic extends GetxController {
 
     String queryString = uriUpi.query;
 
-    final int? type = params['type'] != null ? int.tryParse(params['type']!) : null;
-
     Map<String, String> upiMap = {
       phonePe: "phonepe://pay?$queryString",
       paytm: "paytmmp://pay?$queryString",
       googlePay: "gpay://pay?$queryString",
     };
+    print("this is queryString: $queryString");
 
     final Map<int, String> typeKeyMap = {1: phonePe, 2: paytm, 3: googlePay};
 
-    final String? targetKey = typeKeyMap[type];
+    final String? targetKey = typeKeyMap[int.parse(type ?? '0')];
 
     /// 将获取的upi链接转换为列表
     List<Map<String, dynamic>> list = [];
