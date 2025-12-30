@@ -28,7 +28,6 @@ class PayLogic extends GetxController {
   Future<void> getOrderDetail() async {
     final uri = Uri.base;
     final upiEncoded = uri.queryParameters['upi'];
-    final type = uri.queryParameters['type'];
     String upi = Uri.decodeComponent(upiEncoded ?? '');
 
     if (upi.contains(r'\u0026')) {
@@ -37,23 +36,31 @@ class PayLogic extends GetxController {
 
     Uri uriUpi = Uri.parse(upi);
     final params = uriUpi.queryParameters;
+    print("this is params: $params");
+    final int? type = params['type'] != null ? int.tryParse(params['type']!) : null;
 
     /// 将am保留小数点后两位
     final amount = double.tryParse(params['am'] ?? '0')?.toStringAsFixed(2) ?? '0.00';
     state.amount.value = amount;
 
-    String queryString = uriUpi.query;
+    /// 克隆一份uri，修改type参数
+    Map<String, String> copyParams = Map<String, String>.from(params);
+    if (copyParams.containsKey('type')) {
+      copyParams.remove('type');
+    }
+    print("this is params: $copyParams");
+
+    String queryString = Uri(queryParameters: copyParams).query;
 
     Map<String, String> upiMap = {
       phonePe: "phonepe://pay?$queryString",
       paytm: "paytmmp://pay?$queryString",
       googlePay: "gpay://pay?$queryString",
     };
-    print("this is queryString: $queryString");
 
     final Map<int, String> typeKeyMap = {1: phonePe, 2: paytm, 3: googlePay};
 
-    final String? targetKey = typeKeyMap[int.parse(type ?? '0')];
+    final String? targetKey = typeKeyMap[type];
 
     /// 将获取的upi链接转换为列表
     List<Map<String, dynamic>> list = [];
